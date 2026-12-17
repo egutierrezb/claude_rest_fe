@@ -42,7 +42,7 @@ test.describe('X post reply panel', () => {
     await posts.nth(0).click()
 
     await expect(posts.nth(0)).toHaveClass(/is-selected/)
-    await expect(page.locator('label[for="post-comment"]')).toHaveText('REPLY')
+    await expect(page.locator('label[for="post-comment"]')).toHaveText('Your reply')
     await expect(page.locator('#post-comment')).toBeVisible()
   })
 
