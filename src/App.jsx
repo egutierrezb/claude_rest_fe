@@ -19,9 +19,8 @@ const X_ACCOUNT = 'tucoche_'
 // sent to Claude and for the sentence shown in the form.
 const QUESTION_PREFIX = 'Give me the review for'
 
-// Simple recreation of Claude's sunburst mark, drawn as inline SVG in
-// Anthropic's brand clay/orange (#D97757) since we can't fetch or embed
-// third-party/brand image assets directly here.
+// Simple recreation of Claude's sunburst mark, drawn as inline SVG. It takes
+// the label color (currentColor) so it sits in the page palette.
 function ClaudeLogo({ className }) {
   const rays = Array.from({ length: 8 })
   return (
@@ -29,10 +28,9 @@ function ClaudeLogo({ className }) {
           className={className}
           viewBox="0 0 100 100"
           xmlns="http://www.w3.org/2000/svg"
-          role="img"
-          aria-label="Claude logo"
+          aria-hidden="true"
       >
-        <g fill="#D97757">
+        <g fill="currentColor">
           {rays.map((_, i) => {
             const angle = (i * 360) / rays.length
             return (
@@ -44,6 +42,27 @@ function ClaudeLogo({ className }) {
             )
           })}
         </g>
+      </svg>
+  )
+}
+
+// The ring of twelve stars on the blue EU band of a Spanish number plate.
+function EuStars({ className }) {
+  const stars = Array.from({ length: 12 })
+  return (
+      <svg className={className} viewBox="0 0 40 40" aria-hidden="true">
+        {stars.map((_, i) => {
+          const a = (i * Math.PI * 2) / stars.length
+          return (
+              <circle
+                  key={i}
+                  cx={20 + 14 * Math.sin(a)}
+                  cy={20 - 14 * Math.cos(a)}
+                  r="2.4"
+                  fill="currentColor"
+              />
+          )
+        })}
       </svg>
   )
 }
@@ -73,26 +92,6 @@ function XIcon({ className }) {
           aria-hidden="true"
       >
         <path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.6.75Zm-.86 13.028h1.36L4.323 2.145H2.865l8.875 11.633Z" />
-      </svg>
-  )
-}
-
-// Bootstrap Icons "question-circle-fill" (https://icons.getbootstrap.com/).
-// fill="currentColor" so it takes the button's text color.
-function QuestionIcon({className}) {
-  return (
-      <svg
-          className={className}
-          xmlns="http://www.w3.org/2000/svg"
-          width="16"
-          height="16"
-          fill="currentColor"
-          viewBox="0 0 16 16"
-          role="img"
-          aria-hidden="true"
-      >
-        <path
-            d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M5.496 6.033h.825c.138 0 .248-.113.266-.25.09-.656.54-1.134 1.342-1.134.686 0 1.314.343 1.314 1.168 0 .635-.374.927-.965 1.371-.673.489-1.206 1.06-1.168 1.987l.003.217a.25.25 0 0 0 .25.246h.811a.25.25 0 0 0 .25-.25v-.105c0-.718.273-.927 1.01-1.486.609-.463 1.244-.977 1.244-2.056 0-1.511-1.276-2.241-2.673-2.241-1.267 0-2.655.59-2.75 2.286a.237.237 0 0 0 .241.247m2.325 6.443c.61 0 1.029-.394 1.029-.927 0-.552-.42-.94-1.029-.94-.584 0-1.009.388-1.009.94 0 .533.425.927 1.01.927z" />
       </svg>
   )
 }
@@ -325,31 +324,51 @@ export default function App() {
     fetchPosts(trimmed)
   }
 
+  const reviewState = error ? 'error' : loading ? 'loading' : answer ? 'filled' : 'empty'
+
   return (
       <div className="page">
-        <div className="console">
-          <header className="console__header">
-            <span className="console__dot" />
-            <span className="console__dot" />
-            <span className="console__dot" />
-            <h1 className="console__title">TU COCHE'S REVIEW</h1>
-          </header>
+        <header className="masthead">
+          <h1 className="masthead__mark">
+            Tu Coche <span className="masthead__sub">review</span>
+          </h1>
+          <a
+              className="masthead__handle"
+              href={`https://x.com/${X_ACCOUNT}`}
+              target="_blank"
+              rel="noreferrer"
+          >
+            <XIcon className="masthead__x" />
+            @{X_ACCOUNT}
+          </a>
+        </header>
 
+        <main className="console">
           <form className="console__form" onSubmit={handleSubmit}>
-            <label className="console__label console__label--with-icon" htmlFor="question">
-              <ClaudeLogo className="console__logo" />
-              TU COCHE REVIEW'S QUESTION
+            <label className="console__prompt" htmlFor="question">
+              {QUESTION_PREFIX}
             </label>
-            <div className="console__q-row">
-              <span className="console__q-fixed">{QUESTION_PREFIX}</span>
+
+            {/* The model input is drawn as a Spanish EU number plate. */}
+            <div className="plate">
+              <span className="plate__band" aria-hidden="true">
+                <EuStars className="plate__stars" />
+                <span className="plate__country">E</span>
+              </span>
               <input
                   id="question"
-                  className="console__q-input"
+                  className="plate__input"
                   type="text"
-                  placeholder="e.g. Nissan Skyline GTR"
+                  placeholder="Nissan Skyline GTR"
+                  autoComplete="off"
+                  spellCheck={false}
                   value={model}
                   onChange={(e) => setModel(e.target.value)}
               />
+            </div>
+
+            <div className="console__q-row">
+              <span className="console__q-fixed">with</span>
               <select
                   className="console__q-count"
                   value={count}
@@ -363,50 +382,48 @@ export default function App() {
                 ))}
               </select>
               <span className="console__q-fixed">from YouTube</span>
+              <button
+                  type="submit"
+                  className="console__button"
+                  disabled={loading || !model.trim()}
+              >
+                {loading && <span className="spinner spinner--button" aria-hidden="true" />}
+                {loading ? 'Working…' : 'Get the review'}
+              </button>
             </div>
-            <button
-                type="submit"
-                className="console__button"
-                disabled={loading || !model.trim()}
-            >
-              {loading
-                  ? <span className="spinner spinner--button" aria-hidden="true" />
-                  : <QuestionIcon className="console__button-icon" />}
-              {loading ? 'Thinking…' : 'ASK'}
-            </button>
           </form>
 
           <div className="console__body">
-            <div className="console__output-block">
-              <span className="console__label">RESPONSE</span>
-              <div className="console__output-wrap">
-              <textarea
+            <section className="console__output-block" aria-labelledby="review-label">
+              <h2 className="console__label console__label--with-icon" id="review-label">
+                <ClaudeLogo className="console__logo" />
+                Review by Claude
+              </h2>
+              <div
                   className="console__output"
-                  value={
-                    loading
-                        ? ''
-                        : error
-                            ? error
-                            : answer || 'La respuesta aparecerá aquí.'
-                  }
-                  readOnly
-                  data-state={error ? 'error' : loading ? 'loading' : answer ? 'filled' : 'empty'}
-                  rows={10}
-              />
-                {loading && (
-                    <div className="console__loading-overlay">
-                      <span className="spinner" aria-hidden="true" />
-                      <span>Thinking ...</span>
+                  data-state={reviewState}
+                  aria-live="polite"
+                  aria-busy={loading}
+                  tabIndex={0}
+              >
+                {loading ? (
+                    <div className="lane-loader">
+                      <span className="lane-loader__road" aria-hidden="true" />
+                      <span>Writing the review…</span>
                     </div>
+                ) : error ? (
+                    error
+                ) : (
+                    answer || 'La respuesta aparecerá aquí.'
                 )}
               </div>
-            </div>
+            </section>
 
-            <div className="console__video-block">
-              <span className="console__label console__label--with-icon">
+            <section className="console__video-block" aria-labelledby="video-label">
+              <h2 className="console__label console__label--with-icon" id="video-label">
                 <YoutubeIcon className="console__youtube-icon" />
-                YOUTUBE VIDEO
-              </span>
+                Video
+              </h2>
 
               {videosLoading && (
                   <div className="console__video-frame">
@@ -435,16 +452,15 @@ export default function App() {
                     </div>
                   </div>
               )}
+            </section>
 
-            </div>
-
-            {/* Third cell in the 2-col grid, so it sits bottom-left, under RESPONSE
+            {/* Third cell in the 2-col grid, so it sits bottom-left, under the review
                 and level with the video list that follows it in the fourth cell. */}
-            <div className="console__posts-block">
-              <span className="console__label console__label--with-icon">
+            <section className="console__posts-block" aria-labelledby="posts-label">
+              <h2 className="console__label console__label--with-icon" id="posts-label">
                 <XIcon className="console__x-icon" />
-                POSTS FROM @{X_ACCOUNT.toUpperCase()}
-              </span>
+                Posts from @{X_ACCOUNT}
+              </h2>
 
               <div className="console__posts-wrap">
                 {postsLoading && (
@@ -505,7 +521,7 @@ export default function App() {
                 {!postsLoading && !postsError && selectedPostId && (
                     <div className="console__post-comment">
                       <label className="console__label" htmlFor="post-comment">
-                        REPLY
+                        Your reply
                       </label>
                       <textarea
                           id="post-comment"
@@ -529,25 +545,27 @@ export default function App() {
                           Reply
                         </button>
                         {submittedPostId === selectedPostId && (
-                            <span className="console__post-comment-status">Respuesta enviada.</span>
+                            <span className="console__post-comment-status" role="status">
+                              Respuesta enviada.
+                            </span>
                         )}
                       </div>
                     </div>
                 )}
               </div>
-            </div>
+            </section>
 
             {/* Fourth cell: bottom-right. Auto-placement puts it in the same grid row
                 as the posts panel, which is what keeps the two lists level. */}
             {!videosLoading && !videosError && videos.length > 0 && (
-                <div className="console__video-list-block">
-                  <span className="console__label console__label--with-icon">
+                <section className="console__video-list-block" aria-labelledby="videos-label">
+                  <h2 className="console__label console__label--with-icon" id="videos-label">
                     <YoutubeIcon className="console__youtube-icon" />
-                    VIDEO RESULTS
-                  </span>
+                    More videos
+                  </h2>
 
                   <ul className="console__video-list">
-                    {videos.map((v, i) => (
+                    {videos.map((v) => (
                         <li key={v.id}>
                           <button
                               type="button"
@@ -565,19 +583,17 @@ export default function App() {
                                 loading="lazy"
                             />
                             <span className="console__video-meta">
-                              <span className="console__video-title">
-                                {i + 1}. {v.title}
-                              </span>
+                              <span className="console__video-title">{v.title}</span>
                               <span className="console__video-author">{v.author}</span>
                             </span>
                           </button>
                         </li>
                     ))}
                   </ul>
-                </div>
+                </section>
             )}
           </div>
-        </div>
+        </main>
       </div>
   )
 }

@@ -1,14 +1,64 @@
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
+/* Archivo carries the whole page through its width axis: expanded for the
+   wordmark, condensed for the number plate, normal for reading. */
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap');
 
+/* Palette taken from the road: concrete page, asphalt ink, the white and EU
+   blue of a Spanish number plate, and road-marking yellow used only for the
+   lane line and the loader. */
 :root {
-  --ink: #14161c;
-  --ink-panel: #1c1f28;
-  --ink-line: #2c2f3a;
-  --paper: #f4f2ec;
-  --amber: #e8a33d;
-  --amber-dim: #b97f2c;
-  --error: #e8663d;
-  --text-soft: #9a9ead;
+  --concrete: #d9dde1;
+  --surface: #f1f2f0;
+  --surface-hi: #ffffff;
+  --asphalt: #1e2126;
+  --asphalt-soft: #4a4f57;
+  --muted: #6c727b;
+  --line: #b9bec4;
+  --accent: #1b3a9a;
+  --on-accent: #ffffff;
+  --lane: #f2bf1f;
+  --error: #b3261e;
+  --screen: #1e2126;
+
+  /* A real plate looks the same in any light, so these never switch. */
+  --plate: #fbfbf7;
+  --plate-ink: #15171a;
+  --plate-band: #1b3a9a;
+  --plate-stars: #f2bf1f;
+
+  --font: 'Archivo', system-ui, sans-serif;
+  --radius: 6px;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --concrete: #16181c;
+    --surface: #1f2227;
+    --surface-hi: #272a30;
+    --asphalt: #e8eaec;
+    --asphalt-soft: #c2c6cc;
+    --muted: #949aa3;
+    --line: #3a3e45;
+    --accent: #8ea6f5;
+    --on-accent: #0f1424;
+    --error: #f08a80;
+    --screen: #0d0e10;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --concrete: #16181c;
+  --surface: #1f2227;
+  --surface-hi: #272a30;
+  --asphalt: #e8eaec;
+  --asphalt-soft: #c2c6cc;
+  --muted: #949aa3;
+  --line: #3a3e45;
+  --accent: #8ea6f5;
+  --on-accent: #0f1424;
+  --error: #f08a80;
+  --screen: #0d0e10;
   color-scheme: dark;
 }
 
@@ -17,91 +67,231 @@
 }
 
 html, body, #root {
-  height: 100%;
+  min-height: 100%;
   margin: 0;
 }
 
 body {
-  background: var(--ink);
-  font-family: 'IBM Plex Sans', system-ui, sans-serif;
-  color: var(--paper);
+  background: var(--concrete);
+  color: var(--asphalt);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .page {
-  min-height: 100vh;
+  max-width: 1112px;
+  margin: 0 auto;
+  padding: 0 24px 56px;
+}
+
+/* ---------- Masthead ---------- */
+
+.masthead {
   display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 28px 0 0;
+}
+
+.masthead__mark {
+  margin: 0;
+  font-size: 25px;
+  font-weight: 800;
+  font-stretch: 125%;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+.masthead__sub {
+  font-weight: 400;
+  font-stretch: 100%;
+  color: var(--muted);
+}
+
+.masthead__handle {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  padding: 32px 16px;
-  background:
-          radial-gradient(circle at 15% 10%, rgba(232, 163, 61, 0.08), transparent 40%),
-          var(--ink);
-}
-
-.console {
-  width: 100%;
-  /* 1064 = two 498px columns + 20px gap + 48px body padding. 498px is double the
-     249px the video used to get from the old 640px shell, so the 16/9 frame goes
-     from ~249x140 to ~498x280. */
-  max-width: 1064px;
-  background: var(--ink-panel);
-  border: 1px solid var(--ink-line);
-  border-radius: 14px;
-  overflow: hidden;
-  box-shadow: 0 30px 60px -25px rgba(0, 0, 0, 0.6);
-}
-
-.console__header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 16px 20px;
-  border-bottom: 1px solid var(--ink-line);
-  background: #191c24;
-}
-
-.console__dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--ink-line);
-}
-
-.console__dot:nth-child(1) { background: #e85c4a; }
-.console__dot:nth-child(2) { background: #e8b03d; }
-.console__dot:nth-child(3) { background: #4ec98a; }
-
-.console__title {
-  margin: 0 0 0 8px;
+  gap: 6px;
   font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--text-soft);
+  color: var(--asphalt-soft);
+  text-decoration: none;
 }
+
+.masthead__handle:hover {
+  color: var(--accent);
+}
+
+.masthead__x {
+  width: 13px;
+  height: 13px;
+}
+
+/* ---------- Question: the hero ---------- */
 
 .console__form {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 24px 24px 8px;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 56px 0 40px;
+  /* A dashed road-marking line closes the question off from the results. */
+  background:
+          repeating-linear-gradient(90deg, var(--lane) 0 40px, transparent 40px 72px)
+          bottom left / 100% 4px no-repeat;
 }
 
-.console__output-block {
+.console__prompt {
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--asphalt-soft);
+}
+
+.plate {
+  display: flex;
+  align-items: stretch;
+  width: min(100%, 640px);
+  background: var(--plate);
+  border: 3px solid var(--plate-ink);
+  border-radius: 8px;
+  overflow: hidden;
+  /* Thin inner bead, like the pressed rim of a metal plate. */
+  box-shadow: inset 0 0 0 2px var(--plate), inset 0 0 0 3px rgba(21, 23, 26, 0.18);
+  transition: box-shadow 0.15s ease;
+}
+
+.plate:focus-within {
+  box-shadow: inset 0 0 0 2px var(--plate), inset 0 0 0 3px rgba(21, 23, 26, 0.18),
+              0 0 0 4px var(--concrete), 0 0 0 7px var(--accent);
+}
+
+.plate__band {
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  width: clamp(40px, 8vw, 56px);
+  padding: 10px 0 8px;
+  background: var(--plate-band);
+  color: #fff;
 }
+
+.plate__stars {
+  width: 70%;
+  color: var(--plate-stars);
+}
+
+.plate__country {
+  font-size: clamp(16px, 3vw, 22px);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.plate__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 12px 20px 10px;
+  background: transparent;
+  border: 0;
+  color: var(--plate-ink);
+  font-size: clamp(28px, 6vw, 52px);
+  font-weight: 700;
+  font-stretch: 72%;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+.plate__input:focus {
+  outline: none;
+}
+
+.plate__input::placeholder {
+  color: #b5b8bc;
+}
+
+.console__q-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 16px;
+}
+
+.console__q-fixed {
+  color: var(--asphalt-soft);
+  white-space: nowrap;
+}
+
+.console__q-count {
+  appearance: none;
+  padding: 7px 30px 7px 12px;
+  background: var(--surface-hi)
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%236c727b'/%3E%3C/svg%3E")
+          right 12px center / 10px 6px no-repeat;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.console__q-count:hover {
+  border-color: var(--asphalt-soft);
+}
+
+.console__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 6px;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--asphalt);
+  color: var(--concrete);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.05s ease;
+}
+
+.console__button:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.console__button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.console__button:disabled {
+  background: var(--line);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+/* ---------- Results grid ---------- */
 
 .console__body {
   display: grid;
-  /* Equal columns so the answer box and the video frame are the same width. */
+  /* Equal columns so the review and the video frame are the same width. */
   grid-template-columns: 1fr 1fr;
-  gap: 20px;
-  padding: 16px 24px 28px;
+  gap: 40px 32px;
+  padding-top: 40px;
 }
 
-/* Collapse to one column before the two columns get too narrow to be useful.
-   Raised from 620px to match the wider shell above. */
 @media (max-width: 900px) {
   .console__body {
     grid-template-columns: 1fr;
@@ -115,220 +305,113 @@ body {
   }
 }
 
-/* min-height matches the 16px icons, so a label with an icon and one without
-   are the same height and the boxes beneath them start on the same line. */
+.console__output-block,
+.console__video-block,
+.console__video-list-block,
+.console__posts-block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* min-height matches the 16px icons, so a heading with an icon and one
+   without are the same height and the panels beneath start on one line. */
 .console__label {
   display: flex;
   align-items: center;
   min-height: 16px;
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--amber);
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  font-stretch: 112%;
+  color: var(--asphalt);
 }
 
 .console__label--with-icon {
-  gap: 6px;
+  gap: 8px;
 }
 
-.console__logo {
-  width: 14px;
-  height: 14px;
-  flex-shrink: 0;
-}
-
-.console__youtube-icon {
+.console__logo,
+.console__youtube-icon,
+.console__x-icon {
   width: 16px;
   height: 16px;
   flex-shrink: 0;
-  color: var(--amber);
+  color: var(--muted);
 }
 
-.console__input {
-  resize: vertical;
-  min-height: 64px;
-  background: #10121a;
-  border: 1px solid var(--ink-line);
-  border-radius: 8px;
-  padding: 12px 14px;
-  color: var(--paper);
-  font-family: 'IBM Plex Sans', system-ui, sans-serif;
-  font-size: 15px;
-  line-height: 1.5;
-  transition: border-color 0.15s ease;
-}
-
-.console__input:focus {
-  outline: none;
-  border-color: var(--amber-dim);
-}
-
-.console__input::placeholder {
-  color: #565b6b;
-}
-
-/* Question builder: [ prefix ] [ model input ] [ count ] [ suffix ] on one line. */
-.console__q-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  background: #10121a;
-  border: 1px solid var(--ink-line);
-  border-radius: 8px;
-  padding: 10px 12px;
-  transition: border-color 0.15s ease;
-}
-
-.console__q-row:focus-within {
-  border-color: var(--amber-dim);
-}
-
-.console__q-fixed {
-  color: var(--text-soft);
-  font-size: 14px;
-  white-space: nowrap;
-  user-select: none;
-}
-
-.console__q-input {
-  flex: 1 1 160px;
-  min-width: 120px;
-  background: transparent;
-  border: none;
-  color: var(--paper);
-  font-family: 'IBM Plex Sans', system-ui, sans-serif;
-  font-size: 15px;
-  padding: 2px 0;
-}
-
-.console__q-input:focus {
-  outline: none;
-}
-
-.console__q-input::placeholder {
-  color: #565b6b;
-}
-
-.console__q-count {
-  background: #0e1016;
-  border: 1px solid var(--ink-line);
-  border-radius: 6px;
-  color: var(--paper);
-  font-family: 'IBM Plex Sans', system-ui, sans-serif;
-  font-size: 13px;
-  padding: 6px 8px;
-  cursor: pointer;
-}
-
-.console__q-count:focus {
-  outline: none;
-  border-color: var(--amber-dim);
-}
-
-.console__button {
-  align-self: flex-end;
-  margin-top: 4px;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 10px 20px;
-  border: none;
-  border-radius: 8px;
-  background: var(--amber);
-  color: #1a1206;
-  font-weight: 600;
-  font-size: 14px;
-  cursor: pointer;
-  transition: background 0.15s ease, transform 0.05s ease;
-}
-
-.console__button-icon {
-  width: 15px;
-  height: 15px;
-  flex-shrink: 0;
-}
-
-.console__button:hover:not(:disabled) {
-  background: #f0b158;
-}
-
-.console__button:active:not(:disabled) {
-  transform: translateY(1px);
-}
-
-.console__button:disabled {
-  background: var(--ink-line);
-  color: var(--text-soft);
-  cursor: not-allowed;
-}
+/* ---------- Review ---------- */
 
 .console__output {
-  resize: vertical;
-  /* Match the video frame exactly: same column width, same 16/9 ratio. height:auto
-     is required so the ratio drives the height instead of the textarea's rows. */
+  /* Same 16/9 box as the video frame beside it; long reviews scroll inside. */
   aspect-ratio: 16 / 9;
-  height: auto;
-  width: 100%;
-  background: #0e1016;
-  border: 1px solid var(--ink-line);
-  border-radius: 8px;
-  padding: 14px 16px;
-  color: var(--paper);
-  /* Same family as the rest of the console; only the state colors change below. */
-  font-family: 'IBM Plex Sans', system-ui, sans-serif;
-  font-size: 14px;
+  overflow-y: auto;
+  padding: 20px 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-size: 16px;
   line-height: 1.6;
   white-space: pre-wrap;
-  cursor: text;
 }
 
 .console__output[data-state='empty'] {
-  color: #565b6b;
-  font-style: italic;
-}
-
-.console__output[data-state='loading'] {
-  color: var(--amber);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
 }
 
 .console__output[data-state='error'] {
   color: var(--error);
 }
 
-.console__output:focus {
-  outline: none;
-  border-color: var(--ink-line);
-}
-
-.console__output-wrap {
-  position: relative;
-}
-
-.console__loading-overlay {
-  position: absolute;
-  inset: 0;
+.console__output[data-state='loading'] {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  border-radius: 8px;
-  background: #0e1016;
-  border: 1px solid var(--ink-line);
-  color: var(--amber);
-  font-size: 13.5px;
-  font-family: 'IBM Plex Sans', system-ui, sans-serif;
-  pointer-events: none;
 }
+
+.lane-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 60%;
+  font-size: 14px;
+  color: var(--asphalt-soft);
+}
+
+/* The page's one ambient motion: lane markings rolling past while Claude
+   writes. */
+.lane-loader__road {
+  display: block;
+  width: 100%;
+  height: 22px;
+  border-radius: 3px;
+  background:
+          repeating-linear-gradient(90deg, var(--lane) 0 28px, transparent 28px 52px)
+          0 50% / 104px 4px repeat-x,
+          var(--asphalt);
+  animation: lane 0.6s linear infinite;
+}
+
+@keyframes lane {
+  to {
+    background-position: -104px 50%, 0 0;
+  }
+}
+
+/* ---------- Spinner ---------- */
 
 .spinner {
   display: inline-block;
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  border: 2px solid rgba(232, 163, 61, 0.25);
-  border-top-color: var(--amber);
+  border: 2px solid var(--line);
+  border-top-color: var(--accent);
   animation: spin 0.7s linear infinite;
   flex-shrink: 0;
 }
@@ -336,17 +419,8 @@ body {
 .spinner--button {
   width: 13px;
   height: 13px;
-  border-width: 2px;
-  border-color: rgba(26, 18, 6, 0.3);
-  border-top-color: #1a1206;
-  vertical-align: -2px;
-  display: inline-block;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .spinner {
-    animation: none;
-  }
+  border-color: color-mix(in srgb, currentColor 30%, transparent);
+  border-top-color: currentColor;
 }
 
 @keyframes spin {
@@ -355,23 +429,24 @@ body {
   }
 }
 
-.console__video-block {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
+@media (prefers-reduced-motion: reduce) {
+  .spinner,
+  .lane-loader__road {
+    animation: none;
+  }
 }
+
+/* ---------- Video ---------- */
 
 .console__video-frame {
   position: relative;
-  border: 1px solid var(--ink-line);
-  border-radius: 8px;
-  background: #0e1016;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--screen);
+  border-radius: var(--radius);
 }
 
 .console__video-embed,
@@ -382,20 +457,27 @@ body {
   display: block;
 }
 
+.console__image-placeholder {
+  padding: 16px;
+  text-align: center;
+  font-size: 14px;
+  color: #9aa0a8;
+}
+
+.console__image-placeholder--error {
+  color: #f08a80;
+}
+
 .console__video-controls {
   display: flex;
   justify-content: center;
-  padding-top: 4px;
 }
 
 /* Play/pause morph button.
    Two bars, each clipped to one half of the play triangle; toggling animates the
    flex gap to zero and the clip paths to full rectangles, so pause folds into
    play along a single interpolated path. No JS, no SVG, no icon font — the
-   checkbox carries the state, which keeps keyboard and focus semantics native.
-   Adapted from the source demo: morph mechanics and class contract are intact;
-   the full-page stage, demo track card and green accent are dropped so it sits
-   in this console's amber palette. */
+   checkbox carries the state, which keeps keyboard and focus semantics native. */
 .pp-01__chk {
   position: absolute;
   width: 1px;
@@ -407,17 +489,19 @@ body {
 .pp-01__btn {
   display: grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
-  background: var(--amber);
-  color: #1a1206;
+  background: var(--asphalt);
+  color: var(--concrete);
   cursor: pointer;
   transition: transform 0.28s cubic-bezier(0.34, 1.4, 0.5, 1), box-shadow 0.28s, background 0.28s;
 }
 
 .pp-01__btn:hover {
   transform: scale(1.06);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .pp-01__btn:active {
@@ -425,13 +509,13 @@ body {
 }
 
 .pp-01__chk:focus-visible + .pp-01__btn {
-  box-shadow: 0 0 0 3px var(--ink-panel), 0 0 0 6px var(--amber);
+  box-shadow: 0 0 0 3px var(--concrete), 0 0 0 5px var(--accent);
 }
 
 /* Until the player reports ready, the toggle would silently do nothing. */
 .pp-01__chk:disabled + .pp-01__btn {
-  background: var(--amber-dim);
-  opacity: 0.45;
+  background: var(--line);
+  color: var(--muted);
   cursor: not-allowed;
 }
 
@@ -443,8 +527,8 @@ body {
 .pp-01__bars {
   display: flex;
   gap: 0;
-  width: 26px;
-  height: 29px;
+  width: 22px;
+  height: 25px;
   transform: translateX(2px);
   transition: gap 0.42s cubic-bezier(0.65, 0, 0.35, 1), transform 0.42s cubic-bezier(0.65, 0, 0.35, 1);
 }
@@ -464,7 +548,7 @@ body {
 }
 
 .pp-01__chk:checked + .pp-01__btn .pp-01__bars {
-  gap: 8px;
+  gap: 7px;
   transform: translateX(0);
 }
 
@@ -480,94 +564,66 @@ body {
   }
 }
 
-.console__image-placeholder {
-  padding: 16px;
-  text-align: center;
-  font-size: 13px;
-  color: #565b6b;
-  font-style: italic;
-}
+/* ---------- Pickable lists (videos and posts) ---------- */
 
-.console__image-placeholder--error {
-  color: var(--error);
-  font-style: normal;
-}
-
-.console__image-credit {
-  font-size: 11px;
-  color: var(--text-soft);
-  text-decoration: none;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.console__image-credit:hover {
-  color: var(--amber);
-  text-decoration: underline;
-}
-
-/* Bottom-right panel, sharing a grid row with .console__posts-block so the two
-   result lists sit at the same height. */
-.console__video-list-block {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
-
-/* Pickable result list. Clicking an item swaps the video shown in
-   .console__video-frame, up in the cell above. */
-.console__video-list {
+/* Shared item look: flat rows separated by hairlines; the selected row gets
+   the plate's blue as a bar on its leading edge. */
+.console__video-list,
+.console__posts-list {
   list-style: none;
-  /* No top margin: the parent's 8px flex gap already spaces it off the label,
-     and any extra here would push it below the posts box beside it. */
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  max-height: 240px;
+  max-height: 264px;
   overflow-y: auto;
+  border-top: 1px solid var(--line);
+}
+
+.console__video-list li,
+.console__posts-list li {
+  border-bottom: 1px solid var(--line);
+}
+
+.console__video-item,
+.console__post {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  box-shadow: inset 0 0 0 transparent;
+  cursor: pointer;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.console__video-item:hover,
+.console__post:hover {
+  background: var(--surface);
+}
+
+.console__video-item.is-selected,
+.console__post.is-selected {
+  background: var(--surface-hi);
+  box-shadow: inset 4px 0 0 var(--accent);
+}
+
+.console__video-item:focus-visible,
+.console__post:focus-visible {
+  outline-offset: -2px;
 }
 
 .console__video-item {
   display: flex;
   align-items: center;
-  gap: 10px;
-  width: 100%;
-  text-align: left;
-  background: #10121a;
-  border: 1px solid var(--ink-line);
-  border-radius: 8px;
-  padding: 6px;
-  color: var(--paper);
-  cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
-}
-
-.console__video-item:hover {
-  border-color: var(--amber-dim);
-}
-
-.console__video-item.is-selected {
-  border-color: var(--amber);
-  background: #171a22;
-}
-
-.console__video-item:focus-visible {
-  outline: none;
-  border-color: var(--amber);
-  box-shadow: 0 0 0 2px rgba(232, 163, 61, 0.35);
+  gap: 12px;
+  padding: 8px 8px 8px 12px;
 }
 
 .console__video-thumb {
-  width: 72px;
-  height: 40px;
+  width: 80px;
+  height: 45px;
   object-fit: cover;
-  border-radius: 4px;
+  border-radius: 3px;
   flex-shrink: 0;
-  background: #0e1016;
+  background: var(--screen);
 }
 
 .console__video-meta {
@@ -578,7 +634,8 @@ body {
 }
 
 .console__video-title {
-  font-size: 12.5px;
+  font-size: 14px;
+  font-weight: 500;
   line-height: 1.35;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -587,33 +644,16 @@ body {
 }
 
 .console__video-author {
-  font-size: 11px;
-  color: var(--text-soft);
+  font-size: 12px;
+  color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* Bottom-left panel: recent @tucoche_ posts about the car model. */
-.console__posts-block {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
-
-.console__x-icon {
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-  color: var(--amber);
-}
+/* ---------- Posts ---------- */
 
 .console__posts-wrap {
-  border: 1px solid var(--ink-line);
-  border-radius: 8px;
-  background: #0e1016;
-  padding: 10px;
   min-height: 96px;
 }
 
@@ -621,64 +661,27 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 4px;
-  font-size: 13px;
-  font-style: italic;
-  color: #565b6b;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--muted);
 }
 
 .console__posts-status--error {
   color: var(--error);
-  font-style: normal;
-}
-
-.console__posts-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  max-height: 240px;
-  overflow-y: auto;
 }
 
 .console__post {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  width: 100%;
-  text-align: left;
-  background: #10121a;
-  border: 1px solid var(--ink-line);
-  border-radius: 8px;
-  padding: 8px 10px;
-  color: var(--paper);
-  font-family: 'IBM Plex Sans', system-ui, sans-serif;
-  text-decoration: none;
-  cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
-}
-
-.console__post:hover {
-  border-color: var(--amber-dim);
-  background: #171a22;
-}
-
-.console__post.is-selected {
-  border-color: var(--amber);
-  background: #171a22;
-}
-
-.console__post:focus-visible {
-  outline: none;
-  border-color: var(--amber);
-  box-shadow: 0 0 0 2px rgba(232, 163, 61, 0.35);
+  gap: 6px;
+  padding: 12px 12px 12px 16px;
 }
 
 .console__post-text {
-  font-size: 12.5px;
-  line-height: 1.4;
+  font-size: 15px;
+  line-height: 1.45;
   white-space: pre-wrap;
 }
 
@@ -687,16 +690,15 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  font-size: 12px;
 }
 
 .console__post-date {
-  font-size: 11px;
-  color: var(--text-soft);
+  color: var(--muted);
 }
 
 .console__post-link {
-  font-size: 11px;
-  color: var(--amber);
+  color: var(--accent);
   text-decoration: none;
 }
 
@@ -707,55 +709,55 @@ body {
 .console__post-comment {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin-top: 10px;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.console__post-comment .console__label {
+  font-size: 14px;
 }
 
 .console__post-comment-input {
   resize: vertical;
-  min-height: 56px;
-  background: #10121a;
-  border: 1px solid var(--ink-line);
-  border-radius: 8px;
+  min-height: 72px;
   padding: 10px 12px;
-  color: var(--paper);
-  font-family: 'IBM Plex Sans', system-ui, sans-serif;
-  font-size: 13px;
+  background: var(--surface-hi);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-size: 15px;
   line-height: 1.5;
-  transition: border-color 0.15s ease;
 }
 
 .console__post-comment-input:focus {
   outline: none;
-  border-color: var(--amber-dim);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
 }
 
 .console__post-comment-input::placeholder {
-  color: #565b6b;
+  color: var(--muted);
 }
 
 .console__post-comment-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .console__post-comment-submit {
-  display: inline-flex;
-  align-items: center;
-  padding: 6px 16px;
-  border: none;
-  border-radius: 8px;
-  background: var(--amber);
-  color: #1a1206;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 14px;
   font-weight: 600;
-  font-size: 13px;
   cursor: pointer;
-  transition: background 0.15s ease, transform 0.05s ease;
+  transition: filter 0.15s ease, transform 0.05s ease;
 }
 
 .console__post-comment-submit:hover:not(:disabled) {
-  background: #f0b158;
+  filter: brightness(1.12);
 }
 
 .console__post-comment-submit:active:not(:disabled) {
@@ -763,12 +765,45 @@ body {
 }
 
 .console__post-comment-submit:disabled {
-  background: var(--ink-line);
-  color: var(--text-soft);
+  background: var(--line);
+  color: var(--muted);
   cursor: not-allowed;
 }
 
 .console__post-comment-status {
-  font-size: 12px;
-  color: var(--text-soft);
+  font-size: 14px;
+  color: var(--asphalt-soft);
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 560px) {
+  .page {
+    padding: 0 16px 40px;
+  }
+
+  .masthead__mark {
+    font-size: 20px;
+  }
+
+  .console__form {
+    padding: 36px 0 32px;
+  }
+
+  .console__prompt {
+    font-size: 17px;
+  }
+
+  .console__button {
+    margin-left: 0;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .console__output {
+    aspect-ratio: auto;
+    min-height: 200px;
+    max-height: 420px;
+    padding: 16px;
+  }
 }
